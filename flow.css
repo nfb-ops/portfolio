@@ -1,0 +1,107 @@
+/* Интерактивная схема user flow: <div class="flow" data-flow="lastbite"></div>, рисует flow.js.
+   Всё (вкладки, масштаб, схема, легенда) живёт на одной светлой поверхности: цвета читаются одинаково. */
+.flow{width:100%;margin:0;font-family:inherit;font-weight:500;line-height:1.25;text-align:left;--fl-h:640px;
+  --fl-field:#f5f5f5;--fl-sec:#e9e6e3;--fl-track:#e6e3e0;--fl-ink:#100e0e;--fl-pad:24px}
+.flow *,.flow *::before,.flow *::after{box-sizing:border-box}
+.flow button{all:unset;box-sizing:border-box;cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.flow button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+.fl-box{position:relative;overflow:hidden;border-radius:20px;background:var(--fl-field);color:var(--fl-ink)}
+.fl-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:var(--fl-pad) var(--fl-pad) 16px}
+.fl-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:288px;min-width:0;padding:4px;border-radius:999px;background:var(--fl-track)}
+.fl-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(16,14,14,.14);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.fl-seg[data-v="cafe"]::before{transform:translateX(100%)}
+.flow .fl-seg button{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;font-size:16px;font-weight:600;color:#4a4644;transition:color .2s}
+.flow .fl-seg button[aria-pressed="true"]{color:var(--fl-ink)}
+
+.fl-canvas{position:relative;height:var(--fl-h);overflow:hidden;background:var(--fl-field)}
+.fl-view{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:0}
+.fl-view.fl-drag{cursor:grabbing}
+/* фокус рисуется поверх содержимого, чтобы его не закрывали подложки */
+.fl-view:focus-visible::after{content:"";position:absolute;inset:0;border:3px solid #2f6bff;pointer-events:none}
+.fl-world{position:absolute;left:0;top:0;transform-origin:0 0}
+.fl-world svg{position:absolute;overflow:visible;display:block}
+.fl-t{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;font-size:16px;line-height:20px;color:#100e0e;overflow-wrap:break-word}
+.fl-t>span{display:block;max-width:100%}
+.fl-t.fl-entry{color:#fff;font-size:19px;line-height:22px;font-weight:700}
+.fl-t.fl-buyer,.fl-t.fl-cafe,.fl-t.fl-service{color:#fff;font-weight:600}
+.fl-t.fl-ask{padding:0 28px}
+.fl-t.fl-ext{padding:0 24px 0 12px}
+.fl-t.fl-list{justify-content:flex-start;text-align:left;padding:0 16px}
+.fl-t.fl-list span{display:block}
+.fl-t.fl-list span span+span{margin-top:6px}
+@media (min-width:601px){.fl-t{padding:0 8px}.fl-t.fl-entry{font-size:18px}.fl-t.fl-ask{padding:0 20px}}
+@media (max-width:600px){.fl-t.fl-ask{padding:0 16px}}
+.fl-title{position:absolute;font-size:20px;line-height:24px;font-weight:700;white-space:nowrap}
+.fl-lab{position:absolute;font-size:16px;line-height:20px;font-weight:600;white-space:nowrap;color:#100e0e}
+.fl-note{position:absolute;font-size:16px;line-height:20px;color:#4a4644}
+
+.fl-tools{display:flex;flex:none;gap:2px;margin-left:auto;padding:4px;border-radius:999px;background:var(--fl-track)}
+.flow .fl-tools button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--fl-ink);transition:transform .1s ease-out,background-color .2s}
+.flow .fl-tools button:active{transform:scale(.94);background:#d3cfcb}
+.fl-tools svg{width:20px;height:20px;display:block}
+/* подсказка-всплывашка под кнопкой, прижата к её правому краю, чтобы не выйти за блок */
+.fl-tools button::after{content:attr(data-tip);position:absolute;top:calc(100% + 10px);right:0;padding:6px 10px;border-radius:8px;background:#fff;color:#100e0e;border:1px solid #d9d5d2;font-size:14px;line-height:20px;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
+.flow .fl-tools button:focus-visible::after{opacity:1;visibility:visible}
+@media (hover:hover){.flow .fl-tools button:hover{background:#d3cfcb}.flow .fl-tools button:hover::after{opacity:1;visibility:visible;transition-delay:.3s}}
+
+/* легенда лежит на том же бежевом, что и подложка раздела с узлами */
+.flow .fl-legend{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px 20px;margin:0;padding:16px var(--fl-pad);list-style:none;background:var(--fl-sec);border-top:1px solid #d3cfcb;font-size:14px;line-height:20px;color:var(--fl-ink)}
+.flow .fl-legend li,.flow .fl-sheet li{display:flex;align-items:center;margin:0;padding:0}
+.flow .fl-legend li{gap:8px}
+.fl-legend svg,.fl-sheet svg{flex:none;width:28px;height:18px;display:block;overflow:visible}
+
+/* только телефон */
+.flow .fl-head,.flow .fl-path,.flow .fl-box .fl-more,.flow .fl-foot,.flow .fl-wrap{display:none}
+
+.flow dialog.fl-full{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:env(safe-area-inset-top,0px) 0 0;background:var(--fl-field);color:var(--fl-ink);overflow:hidden}
+.flow dialog.fl-full::backdrop{background:transparent}
+.fl-full .fl-box{display:flex;flex-direction:column;height:100%;border-radius:0}
+.fl-full .fl-canvas{flex:1;min-height:0;height:auto}
+.fl-full .fl-view{touch-action:none}
+.fl-full .fl-bar{margin-right:64px}
+.flow .fl-full .fl-legend{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.flow .fl-close{position:absolute;z-index:3;right:var(--fl-pad);top:calc(var(--fl-pad) + 2px + env(safe-area-inset-top,0px));display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--fl-track);color:var(--fl-ink)}
+.fl-close svg{width:20px;height:20px}
+
+@media (max-width:820px){.flow{--fl-h:520px}}
+@media (max-width:600px){
+  .flow{--fl-pad:16px}
+  /* на странице: вкладки, главный путь столбцом и кнопка на всю схему */
+  .flow>.fl-box .fl-tools,.flow>.fl-box .fl-canvas,.flow>.fl-box .fl-legend{display:none}
+  .flow .fl-seg{width:100%}
+  .flow>.fl-box .fl-path{display:block;margin:0 16px;border-radius:12px;background:var(--fl-sec);overflow:hidden;transition:height .35s cubic-bezier(.22,1,.36,1)}
+  .fl-pin{padding:20px 16px}
+  .fl-ph{font-size:20px;line-height:24px;font-weight:700}
+  .fl-pn{margin-top:8px;font-size:16px;line-height:22px;color:#4a4644}
+  .fl-steps{margin-top:20px}
+  .fl-n{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 16px;border-radius:12px;border:1.5px solid #cbc6c3;background:#fff;color:var(--fl-ink);font-size:16px;line-height:20px;text-align:center}
+  .fl-n+.fl-n{margin-top:28px}
+  .fl-n+.fl-n::before{content:"";position:absolute;left:50%;bottom:calc(100% + 3px);width:12px;height:24px;margin-left:-6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24' fill='none' stroke='%235d5855' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2v20M1.5 17.5 6 22l4.5-4.5'/%3E%3C/svg%3E") center/12px 24px no-repeat}
+  .fl-n-entry{border-color:#ff6200;background:#ff6200;color:#fff;font-weight:700}
+  .fl-n-buyer,.fl-n-cafe{border-radius:999px;color:#fff;font-weight:600}
+  .fl-n-buyer{border-color:#1b7a43;background:#1b7a43}
+  .fl-n-cafe{border-color:#0b7476;background:#0b7476}
+  .flow>.fl-box .fl-more{display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);height:52px;margin:16px;border-radius:14px;background:var(--fl-ink);color:#fff;font-size:16px;font-weight:600;text-align:center;transition:transform .1s ease-out}
+  .flow>.fl-box .fl-more:active{transform:scale(.97)}
+  /* полный экран как экран приложения */
+  .flow .fl-close{display:none}
+  .flow .fl-full .fl-head{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;min-height:52px;padding:4px 16px 0}
+  .fl-head-t{grid-column:2;text-align:center;font-size:17px;font-weight:700}
+  .flow .fl-head .fl-done{grid-column:3;justify-self:end;display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:600;color:#0060c7}
+  .flow .fl-full .fl-bar{margin:0;padding:8px 16px 16px}
+  .flow .fl-full .fl-tools,.flow .fl-full .fl-legend{display:none}
+  .flow .fl-full .fl-foot{display:block;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #dedad7}
+  .flow .fl-foot .fl-lbtn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:14px;background:var(--fl-track);font-size:16px;font-weight:600;color:var(--fl-ink);transition:transform .1s ease-out}
+  .flow .fl-foot .fl-lbtn:active{transform:scale(.97)}
+  .flow .fl-wrap.fl-on{display:block;position:absolute;inset:0;z-index:5;overflow:hidden}
+  .fl-scrim{position:absolute;inset:0;background:rgba(16,14,14,.4);touch-action:none}
+  .fl-sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;padding:8px 24px calc(16px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:var(--fl-sec);color:var(--fl-ink);touch-action:none;outline:0;user-select:none;-webkit-user-select:none}
+  /* продолжение листа ниже экрана: при оттягивании вверх не видно щели */
+  .fl-sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:200px;background:var(--fl-sec)}
+  .fl-grab{width:36px;height:5px;margin:0 auto 8px;border-radius:3px;background:#a9a39f}
+  .flow .fl-sheet ul{margin:0;padding:0;list-style:none}
+  .flow .fl-sheet li{gap:16px;min-height:44px;font-size:16px;line-height:20px}
+}
+/* на телефоне схему не двигают на странице: подпись под ней не нужна */
+@media (max-width:600px){figure>.flow[data-flow="lastbite"]+figcaption{display:none}}
+@media (prefers-reduced-motion:reduce){.flow *,.flow *::before{transition:none!important}}

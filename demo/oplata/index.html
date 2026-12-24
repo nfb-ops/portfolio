@@ -1,0 +1,500 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=1280"></head><body>
+<title>Оплата Тейки</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../vendor/css-1dcp823.css">
+<style>
+/* Кит ЛК Тейки: меню 240 (#f5f5f5), шапка с табами, контент 720, карточки r20 + тень 0/0/20 8%, серая плашка #f2f2f2.
+   Шкала 12/14/18/26, отступы 10/20/30/40, радиусы 5/10/20. Один светлый вид, как в продукте. */
+:root{
+  --plate:#ffffff; --menu:#f5f5f5; --fg:#1f1f1f; --sec:#999999; --field:#cccccc; --line:#e5e5e5; --on:#f2f2f2;
+  --lime:#d3f200; --blue:#4285f4; --err:#ff7d52; --ok:#009936; --dark:#1f1f1f; --dark-h:#3d3d3d; --white:#ffffff;
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--plate);color:var(--fg);font-family:var(--font);font-size:14px;line-height:normal;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+svg{display:block;flex:none}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+/* Menu */
+.menu{background:var(--menu);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.m-logo{height:121px;display:flex;flex-direction:column}
+.m-logo .l{flex:1;display:flex;align-items:center;padding-left:30px}
+.m-logo .l svg{width:137px;height:auto}
+.m-fold{border-bottom:1px solid var(--line);padding:0 5px 5px 8px}
+.m-fold div{display:flex;align-items:center;padding-left:15px;padding-right:7.5px;font-weight:700;color:var(--sec);letter-spacing:.28px}
+.m-fold span{flex:1}
+.m-list{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.mi{display:flex;align-items:center;gap:6px;height:46px;padding:8px 5px 8px 10px;border-radius:10px;font-weight:600;font-size:15px;color:var(--fg);text-decoration:none}
+.mi span{flex:1}
+.mi:hover{background:var(--on)}
+.mi.on{background:var(--lime)}
+.mi .up{transform:scaleY(-1)}
+.sub{display:flex;flex-direction:column;gap:9px;padding:8px 0}
+.sub a{display:flex;gap:6px;padding:0 10px;font-weight:700;color:var(--sec);text-decoration:none;letter-spacing:.28px}
+.sub a i{width:30px;font-style:normal;font-size:12px;text-align:center}
+.sub a.on{color:var(--fg)}
+.m-foot{border-top:1px solid var(--line);padding:10px}
+.ref{background:var(--white);border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600;line-height:1.35;position:relative;overflow:hidden}
+.ref:after{content:"";position:absolute;right:-10px;bottom:-10px;width:25px;height:25px;border-radius:50%;background:var(--lime)}
+/* Header */
+.main{min-width:0;display:flex;flex-direction:column;gap:1px}
+.hdr{display:flex;gap:20px;border-bottom:1px solid var(--line);padding-left:10px;padding-right:max(20px,env(safe-area-inset-right,0px));align-items:stretch}
+.hdr .tabs{flex:1;display:flex;gap:10px;min-width:0;overflow-x:auto}
+.hdr .tabs a{padding:15px 2px;display:flex;text-decoration:none}
+.hdr .tabs a b{padding:10px;border-radius:8px;color:var(--sec);font-weight:700;line-height:1;white-space:nowrap}
+.hdr .tabs a.on b{background:var(--on);color:var(--fg)}
+.hdr .right{display:flex;align-items:center;gap:10px}
+.kb{font-weight:700;padding:10px 12px;line-height:1.5;white-space:nowrap}
+.user{display:flex;gap:8px;align-items:center;padding:0 12px}
+.ava{width:30px;height:30px;border-radius:31px;background:var(--lime);display:grid;place-items:center;font-weight:600}
+.user b{display:block;font-size:12px}
+.user small{display:block;font-size:11px;font-weight:600;color:var(--sec)}
+/* Content */
+.content{padding:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:40px}
+.col{width:100%;max-width:720px;display:flex;flex-direction:column;gap:30px}
+.pagehead{display:flex;flex-direction:column;gap:15px}
+.pagehead h1{margin:0;font-size:26px;font-weight:700;line-height:1.25}
+.pagehead p{margin:0;color:var(--sec);font-weight:500;line-height:1.5}
+.demo{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:10px 20px;border:1px dashed var(--field);border-radius:10px;font-size:14px;color:var(--sec)}
+.demo .grp{display:inline-flex;align-items:center;gap:8px}
+/* Сегментированный переключатель в стиле ЛК: подложка #f2f2f2 r10, отступ 4, пункт 33px r5, Manrope Bold 14, выбранный — белый с обводкой #e5e5e5, без теней */
+.demo .tabset,.tabset.seg{gap:4px;background:var(--on);border-radius:10px;padding:4px;flex-wrap:nowrap;align-self:flex-start}
+.demo .tab,.seg .tab{height:33px;min-height:33px;font-size:14px;padding:0 10px;border-radius:5px;font-weight:700;color:var(--sec);border:1px solid transparent}
+.demo .tab:hover,.seg .tab:hover{color:var(--fg)}
+.demo .tab[aria-pressed="true"],.seg .tab[aria-pressed="true"]{background:var(--plate);color:var(--fg);border-color:var(--line)}
+.demo .grp{font-size:14px;color:var(--fg)}
+/* Card */
+.card{background:var(--plate);border-radius:20px;box-shadow:0 0 20px rgba(0,0,0,.08);overflow:visible;display:flex;flex-direction:column}
+.chead{padding:20px;display:flex;flex-direction:column;gap:8px}
+.chead h2{margin:0;font-size:14px;font-weight:700}
+.chead p{margin:0}
+.hr{height:1px;background:var(--line)}
+.sec{padding:20px 0 24px;display:flex;flex-direction:column;gap:20px}
+.px{padding:0 20px}
+.plate{background:var(--on);padding:24px 0;display:flex;flex-direction:column;gap:20px}
+.row{display:flex;gap:40px;align-items:center;padding:0 20px}
+.row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.b{font-weight:700}
+.cap{font-size:14px;color:var(--sec)}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:14px;font-weight:700}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:20px}
+.flex{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+/* Navigation / Tab and Step — Tabs Primary */
+.tabset{display:inline-flex;gap:4px;flex-wrap:wrap}
+.tab{height:41px;min-height:41px;padding:10px;border-radius:10px;border:0;background:transparent;color:var(--sec);font-weight:700;cursor:pointer;line-height:1}
+.tab:hover{color:var(--fg)}
+.tab[aria-pressed="true"]{background:var(--dark);color:var(--white)}
+/* Forms / Input Content */
+.input{height:40px;border:1px solid var(--field);border-radius:5px;padding:0 5px 0 14px;background:var(--plate);width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.input::placeholder{color:var(--sec)}
+.input:focus{outline:none;border-color:var(--fg)}
+.input.bad{border-color:var(--err)}
+.input:disabled{background:var(--on);color:var(--sec)}
+.err{font-size:14px;color:var(--err)}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.promo{display:flex;gap:5px;align-items:center}
+.promo .input{width:200px}
+.select{position:relative}
+.select svg{position:absolute;right:5px;top:5px;pointer-events:none}
+/* Actions / Button */
+.btn{border:0;border-radius:5px;font-weight:700;line-height:1.5;cursor:pointer;white-space:nowrap}
+.btn.i{height:46px;padding:10px 16px;background:var(--dark);color:var(--white);width:100%}
+.btn.i:hover{background:var(--dark-h)}
+.btn.i:disabled{background:var(--line);color:var(--field);cursor:not-allowed}
+.btn.sec2{height:40px;padding:10px 12px;background:var(--on);color:var(--fg)}
+.btn.sec2:hover{background:var(--line)}
+.plate .btn.sec2{background:var(--plate)}
+.btns{display:flex;gap:5px}
+/* Link Button */
+.link{white-space:nowrap;display:inline-flex;align-items:center;border:0;background:none;padding:0;color:var(--blue);font-weight:700;line-height:1.5;cursor:pointer;text-decoration:none;border-radius:6px}
+.link:hover{text-decoration:underline}
+/* Selection / Checkbox */
+.chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;user-select:none;margin-left:-5px}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk .on,.chk .off{display:none}
+.chk input:checked~.on,.chk input:not(:checked)~.off{display:block}
+.chk input:focus-visible~svg{outline:2px solid var(--fg);border-radius:8px}
+/* Package Item (строка карты) */
+.pkg{background:var(--plate);border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 16px;display:flex;align-items:center;gap:8px}
+.pkg .t{flex:1;min-width:0;font-weight:700;font-size:14px}
+.x{border:0;background:none;cursor:pointer;padding:0;border-radius:5px;width:30px;height:30px;display:grid;place-items:center;margin:-5px -5px -5px 0}
+.x:hover{background:var(--on)}
+.confirm{border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--plate)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.prices{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:flex-end}
+.prices>div{display:flex;flex-direction:column;gap:4px}
+.status{border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 16px;display:flex;justify-content:space-between;gap:10px 20px;align-items:center;flex-wrap:wrap;background:var(--plate)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
+.alert{margin:20px 20px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px 10px 16px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+.alert .ic{flex:none;width:20px;height:20px;border-radius:50%;background:var(--err);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:14px}
+.alert .g{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+.foot{color:var(--sec);font-weight:500;line-height:1.5;padding:0 20px;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--dark);color:var(--white);padding:10px 20px;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.14);font-weight:600;max-width:calc(100% - 32px);z-index:20}
+/* V5 */
+[hidden]{display:none!important}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px 20px;flex-wrap:wrap}
+.line>span:last-child{text-align:right;white-space:nowrap}
+.col4{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stack-s{display:flex;flex-direction:column;gap:10px}
+#promoWrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.opt{display:flex;flex-direction:column;gap:4px}
+.opt .sub2{padding-left:33px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sub2 .grid3,.sub2 .confirm{align-self:stretch}
+.note{background:var(--plate);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;line-height:1.45}
+/* Feedback / Tip Icon (Type=Info, 30×30, #999) + Feedback / Tooltip (Type=Dark, Down=on): #1c1c1e, r8, отступ 10, Medium 12/150%, хвостик 19×7 */
+.tip{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin:-2px 0 -2px 2px;vertical-align:middle;cursor:help;border-radius:50%;outline:none}
+.tip svg{width:20px;height:20px}
+.tip:hover svg path,.tip:focus-visible svg path{fill:var(--fg)}
+.tip-b{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);width:233px;background:#1c1c1e;color:#fff;font-weight:500;font-size:12px;line-height:1.5;padding:10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30;text-align:left;white-space:normal}
+.tip-b:after{content:"";position:absolute;left:50%;top:100%;width:19px;height:7px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='7' viewBox='0 0 19 7'%3E%3Cpath d='M19 0C16.8992 0 13.59 3.11103 11.5003 5.32576C10.7648 6.10531 10.397 6.49509 10.0434 6.61485C9.70568 6.72919 9.42249 6.72953 9.08456 6.61599C8.73059 6.49707 8.36133 6.10756 7.62279 5.32853C5.52303 3.11363 2.18302 0 0 0L19 0Z' fill='%231C1C1E'/%3E%3C/svg%3E") no-repeat}
+.tip:hover .tip-b,.tip:focus-visible .tip-b,.tip:focus .tip-b{opacity:1}
+.tip:focus-visible{box-shadow:0 0 0 2px var(--fg)}
+.sumbar{flex-direction:row;flex-wrap:wrap;gap:10px 16px;padding:16px 20px;align-items:center}
+.sumbar>span{display:inline-flex;align-items:center;gap:8px}
+.sumbar>span{white-space:nowrap}
+@media (min-width:901px){.sumbar{flex-wrap:nowrap;gap:10px 14px}}
+.sumbar .sep{width:1px;height:20px;background:var(--line)}
+.sumbar.bad{box-shadow:0 0 0 1px var(--err),0 0 20px rgba(0,0,0,.08)}
+.blk{display:flex;flex-direction:column;gap:20px}
+.bhead{display:flex;flex-direction:column;gap:10px}
+.bhead h2{margin:0;font-size:26px;font-weight:700;line-height:1.25}
+.bhead p{margin:0;line-height:1.5;min-height:1.5em}
+.bhead p:empty{display:none}
+.blk>.alert{margin:0}
+.tabset.seg.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-self:stretch}
+.seg.two .tab{height:auto;min-height:52px;padding:6px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;line-height:1.3}
+.seg.two .tab small{font-size:14px;font-weight:500}
+.sumrow{cursor:default}
+.sumrow>:first-child{flex:1;display:flex;align-items:center;min-width:0}
+.sumrow>:first-child::after{content:"";flex:1;min-width:20px;margin:0 0 0 10px;border-bottom:1px dashed transparent;transform:translateY(3px);transition:border-color .15s}
+.sumrow:hover>:first-child::after{border-color:var(--field)}
+#tSummary b,#sSummary b{white-space:nowrap}
+.sumrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sumrow.total{padding-top:10px;border-top:1px solid var(--line);border-radius:0}
+.sumrow.total b{font-size:14px}
+.sumrow.total:first-child{border-top:0;padding-top:0}
+.col{gap:50px}
+.pkg.pick{cursor:pointer}
+.pkg.pick.on{border-color:var(--fg)}
+.pickbtn{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;font-weight:700;color:inherit}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:5px;background:var(--lime);font-size:14px;font-weight:600}
+.seg.two .tab.cust{align-items:flex-start}
+.seg.two .tab.cust .ci{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin-left:-4px}
+.seg.two .tab.cust .ci svg{width:20px;height:20px}
+.seg.two .tab.cust:has(small){align-items:flex-start}
+.card>.plate:last-child{border-radius:0 0 20px 20px}
+.card>.sec:first-child{border-radius:20px 20px 0 0}
+.tprice{font-size:14px;font-weight:700;margin-left:8px;white-space:nowrap}
+.prices3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px}
+.prices3>div{display:flex;flex-direction:column;gap:4px;padding:10px 16px}
+.prices3>div+div{border-left:1px solid var(--line)}
+.prices3 .pn{font-weight:500}
+.prices3 .link{margin-top:2px;align-self:flex-start}
+@media (max-width:600px){.prices3>div{padding:10px}.prices3 .pn{display:block}}
+/* Selection / Switch из кита: трек 36×18.67 r9.33, off #999, on #D3F200, бегунок белый 18.67×13.33 */
+.sw{display:inline-flex;gap:10px;align-items:center;cursor:pointer;user-select:none;position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw>span{font-weight:700}
+.sw .trk{flex:none;width:36px;height:19px;border-radius:10px;background:#999;position:relative;transition:background-color .2s}
+.sw .trk:after{content:"";position:absolute;left:2.33px;top:2.67px;width:18.67px;height:13.33px;border-radius:7px;background:#fff;transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+.sw input:checked~.trk{background:var(--lime)}
+.sw input:checked~.trk:after{transform:translateX(12px)}
+.sw input:focus-visible~.trk{outline:2px solid var(--fg);outline-offset:2px}
+.opt .sw~.sub2{padding-left:46px}
+.v3sub{margin:0;color:var(--sec);font-weight:500;line-height:1.5}
+.v3rows{display:flex;flex-direction:column}
+.v3row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:16px 0;align-items:start}
+.v3rows .v3row{border-top:1px solid var(--line);padding:19px 0}
+.v3rows .v3row:last-child{border-bottom:1px solid var(--line)}
+.v3row>span:last-child{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.v3row.pair{row-gap:10px}
+.plate > .v3row + .v3row{margin-top:-8px}
+.v3row small{font-size:14px;color:var(--sec);font-weight:500}
+.plate .v3row{padding:0 20px}
+.v3links{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tabset.seg.full{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+.autoblk{gap:12px}
+.cardrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start}
+.cardrow .meta{display:flex;flex-direction:column;gap:4px}
+.cardrow .meta .ttl{font-weight:700}
+.ok{color:var(--ok)}
+#promoWrap .promo{max-width:360px}
+.curt{display:flex;justify-content:space-between;align-items:center;gap:20px;background:rgba(211,242,0,.14);border-left:4px solid var(--lime);border-radius:5px;padding:14px 20px}
+.curt .col4>span{color:var(--fg)}
+.curn{font-size:26px;line-height:1.2}
+.v3links.row2{flex-direction:row;gap:40px}
+.pp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.tabset.seg.full4{display:grid;grid-template-columns:repeat(4,1fr);align-self:stretch}
+#customOpen{align-self:flex-start}
+@media (max-width:600px){.pp{grid-template-columns:1fr}}
+.pp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+#tsumMin .err{font-weight:700}
+@media (max-width:600px){.pp2{grid-template-columns:1fr}}
+.autoline{display:flex;align-items:center;gap:12px}
+.autoline .al-t{flex:1;min-width:0}
+.autoline .sw{gap:0}
+.autoline.swrow{gap:2px}
+.autoline.swrow .sw{gap:8px}
+.dd{position:relative}
+.ddbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;padding-right:8px}
+.ddbtn svg{width:30px;height:30px}
+.chip{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:5px;background:rgba(66,133,244,.12);color:var(--blue);font-weight:700;font-size:14px}
+.ddlist{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--plate);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.12);padding:6px;z-index:25;display:flex;flex-direction:column}
+.ddlist button,#ddVal{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ddVal{flex:1}
+.ddlist .chip,#ddVal .chip{margin-left:auto}
+.ddlist button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:5px;cursor:pointer;font:inherit;font-weight:600}
+.ddlist button:hover,.ddlist button[aria-selected="true"]{background:var(--on)}
+.old{color:var(--sec);font-weight:500;margin-right:8px}
+#discRow .sumrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;font-weight:700}
+#discRow .sumrow>:last-child{text-align:left}
+#discRow .sumrow>:first-child::after{display:none}
+.plate .tabset.seg{background:var(--line)}
+.autoline.muted{color:var(--fg)}
+.autoline .sub{font-weight:500}
+.apnote{display:flex;gap:8px;align-items:center;background:var(--plate);border-radius:5px;border-left:5px solid var(--blue);padding:10px 10px 10px 20px;line-height:1.5}
+.apnote p{margin:0}
+.apnote .cic,.apnote .cic svg{display:block;flex:none;width:24px;height:24px}
+.aphow{margin:-4px 0 0;line-height:1.5;max-width:720px}
+.bindchk{position:relative}
+.hint{position:absolute;left:-9px;bottom:calc(100% + 8px);z-index:30;width:280px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#1c1c1e;color:#fff;font-size:12px;font-weight:500;line-height:1.5;padding:10px;border-radius:8px;animation:hintIn .2s ease-out}
+.hint::after{content:"";position:absolute;left:16px;top:100%;border:6px solid transparent;border-bottom:0;border-top-color:#1c1c1e}
+.hint p{margin:0}
+.link.hl{color:var(--lime);font-size:12px}
+@keyframes hintIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.bindchk{display:flex;flex-direction:column;gap:0}
+.bindchk .chk{align-items:flex-start;line-height:1.5}
+.bindchk .chk > i{margin-top:-4.5px;margin-bottom:-4.5px}
+.chk .tip{vertical-align:top;margin:0 2px;height:21px}
+.bindchk .chk > svg, .bindchk .chk > i{flex:none}
+.bindnote{margin:0;padding-left:33px;line-height:1.5}
+.autowarn{display:flex;gap:8px;align-items:flex-start;margin-top:8px;line-height:1.4}
+.autowarn svg{width:20px;height:20px;flex:none}
+.plate .tabset.seg .tab{color:var(--fg)}
+.plate .tabset.seg.pick2{background:var(--line);box-shadow:inset 0 0 0 1px var(--field);padding:4px;gap:4px;border-radius:10px}
+.plate .pick2 .tab{height:42px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:7px;font-size:16px;color:var(--fg)}
+.plate .pick2 .tab:not([aria-pressed="true"]):hover{background:rgba(255,255,255,.6)}
+.plate .pick2 .tab[aria-pressed="true"]{color:var(--fg)}
+.plate .pick2 .thumb{background:var(--plate);border:1px solid var(--field);border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.plate .pick2 i{display:contents}
+.plate .pick2 svg{width:22px;height:22px;flex:none}
+.plate .pick2 svg path{fill:currentColor}
+.cardn{white-space:nowrap}
+.cardn svg{display:inline-block;width:28px;height:18px;vertical-align:-4px;margin-right:6px}
+.aok{color:var(--ok)}
+.ml6{margin-left:6px}
+.ml12{margin-left:12px}
+.atitle{font-size:14px;line-height:1.5}
+.apline .al-t{gap:4px}
+.autoline.tight,.autoline.apline{gap:8px}
+.cico{position:relative;display:block;flex:none;width:24px;height:24px}
+.cico svg{display:block}
+.cico.logo{width:28px;height:21px;display:flex;align-items:center}
+.cico.logo svg{width:28px;height:18px}
+.cico.on::after{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--on)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:0}
+.prices{align-items:start}
+.prices{column-gap:40px}
+.prices .pc{display:flex;flex-direction:column;justify-content:flex-start;align-self:stretch;gap:8px;padding:0;position:relative;min-width:0}
+.prices .pc+.pc::before{content:"";position:absolute;left:-20px;top:0;bottom:0;border-left:1px solid var(--line)}
+.prices .pl{color:var(--sec);display:inline-flex;align-items:center;gap:4px}
+.prices b{font-size:16px}
+.prices .link{margin-top:0}
+.prices .pc>*{line-height:21px;height:21px;display:flex;align-items:center;gap:4px}
+.prices .pc .tip{margin-top:0;margin-bottom:0}
+@media (max-width:560px){.prices{grid-template-columns:1fr;gap:12px}.prices .pc+.pc::before{display:none}}
+.pp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 20px;align-items:start}
+.pp3.four{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.pp3.four .btn{height:40px;padding-block:0;width:auto}
+@media (max-width:720px){.pp3,.pp3.four{grid-template-columns:1fr}.lblsp{display:none}}
+.aphead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xbtn{flex:none;width:38px;height:38px;margin:-9px -9px -9px 0;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--fg);cursor:pointer}
+.xbtn:hover{background:var(--line)}
+.xbtn svg{width:20px;height:20px}
+.xbtn path{fill:currentColor}
+.apform .pp3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.apform{display:flex;flex-direction:column;gap:20px;padding-top:16px}
+.aplim{display:flex;align-items:center;gap:12px;margin-top:8px}
+.autoline.tight .al-t{flex:0 1 auto}
+.apline{align-items:flex-start}
+.apline .al-t{display:flex;flex-direction:column;line-height:1.5}
+.apline .al-t > span,.aplim span{line-height:1.5}
+.apline .aplim{margin-top:0}
+.aplim .link{flex:none}
+.aplim .apbar{position:relative;top:2px}
+.apline .sw,.apline > .link{margin-top:0}
+.aplim .apbar{max-width:240px}
+.aplim span{white-space:nowrap}
+.failbox .apbar{flex:none;width:100%}
+.apbar{flex:1;min-width:60px;height:6px;border-radius:3px;background:var(--field);overflow:hidden}
+.apbar i{display:block;height:100%;background:var(--fg);border-radius:3px}
+.apbar i.warn{background:var(--err)}
+.apbar i.full{background:#e5371b}
+/* кит: Feedback / Callout, Layout=White Link */
+.failbox.callout{background:var(--plate);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+/* внешний отступ вокруг Callout ≥ внутреннего (16) */
+#autoBlk:has(> .callout:first-child),#sAutoBlk:has(> .callout:first-child){margin-top:-4px!important}
+.failbox.callout + *{margin-top:16px}
+.callout .crow{display:flex;gap:12px;align-items:flex-start}
+.callout .cic{display:block;flex:none;width:24px;height:24px}
+.callout .cic svg{width:24px;height:24px;display:block}
+.callout .ct{margin:0;font-size:14px;line-height:1.5;font-weight:500;color:var(--fg)}
+.callout .ct b{font-weight:700}
+.btn.csec{height:38px;min-height:38px;width:auto;padding:10px 12px;border-radius:5px;background:var(--on);color:var(--fg)}
+.btn.csec:hover{background:var(--line)}
+.modal{position:fixed;inset:0;background:rgba(31,31,31,.4);display:grid;place-items:center;z-index:40;padding:16px}
+.mbox{background:var(--plate);border-radius:20px;padding:30px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mbox h3{margin:0;font-size:26px;line-height:1.25}
+.mbox p{margin:0;line-height:1.5}
+.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+#promoMsg{font-weight:700}
+.paywith{display:flex;align-items:center;gap:8px}
+/* Анимации */
+.tabset.seg,.demo .tabset{position:relative}
+.thumb{position:absolute;left:0;top:0;background:var(--plate);border:1px solid var(--line);border-radius:5px;pointer-events:none;z-index:0}
+.ready .thumb{transition:transform .24s cubic-bezier(.3,.7,.2,1),width .24s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.seg .tab,.demo .tab{position:relative;z-index:1}
+.seg .tab[aria-pressed="true"],.demo .tab[aria-pressed="true"]{background:transparent;border-color:transparent}
+.tab,.btn,.link,.mi,.x,.input{transition:background-color .16s,color .16s,border-color .16s,transform .1s}
+.btn:active:not(:disabled),.tab:active{transform:scale(.98)}
+.chk svg{transition:transform .16s}
+.chk input:checked~.on svg{animation:pop .22s ease-out}
+.enter{animation:enter .26s cubic-bezier(.3,.7,.2,1)}
+.tick{animation:tick .3s ease-out}
+.toast.pop{animation:toastIn .24s cubic-bezier(.3,.7,.2,1)}
+.toast.out{opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tick{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .menu{position:static;height:auto;flex-direction:row;align-items:center;border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+  .m-logo{height:auto}.m-logo .l{padding:0}
+  .m-fold,.m-list,.m-foot{display:none}
+  .hdr .right{display:none}
+  .content{padding-top:20px}
+}
+@media (max-width:600px){
+  .row{flex-direction:column;align-items:stretch;gap:4px}
+  .grid3{grid-template-columns:1fr}
+  .promo,.promo .input{width:100%}
+  .btns{flex-direction:column}
+  .aplim,.demo .grp{flex-wrap:wrap}
+  .aplim span{white-space:normal}
+  .demo .tabset{flex-wrap:wrap}
+  .bindchk .swrow{position:relative}
+  .bindchk .tip{position:static}
+  .bindchk .tip-b{left:0;right:0;width:auto;transform:none}
+  .bindchk .tip-b:after{display:none}
+}
+</style>
+
+<div class="app">
+  <aside class="menu">
+    <div class="m-logo"><div class="l" id="logo"></div><div class="m-fold"><div><span>Свернуть всё</span><i id="fold"></i></div></div></div>
+    <nav class="m-list" id="mlist" aria-label="Меню"></nav>
+    <div class="m-foot"><div class="ref"><span id="refi"></span>Приглашайте друзей<br>и получайте скидку</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="hdr">
+      <div class="tabs"><a href="#"><b>Тариф</b></a><a href="#" class="on"><b>Оплата</b></a><a href="#"><b>Документы</b></a></div>
+      <div class="right"><span class="kb">База знаний</span><div class="user"><span class="ava">К</span><div><b>Камиль</b><small>Администратор</small></div></div></div>
+    </div>
+
+    <div class="content"><div class="col">
+      <div class="pagehead">
+        <h1>Оплата</h1>
+        <p>Оплачивайте текущий тариф для продления доступа к сервису, пополняйте баланс для звонков и SMS с кодами подтверждения номера телефона, а также подключайте дополнительные услуги для настройки и поддержки вашей программы лояльности.</p>
+      </div>
+
+      <!-- Тариф: верх как в V3 + период, промокод, способ оплаты; плашка как в V5; под ней — карта -->
+      <section class="card" aria-labelledby="tT">
+        <div class="chead"><h2 id="tT">Тариф</h2><p class="v3sub">Оплата текущего тарифа для продления подписки на сервис</p></div>
+        <div class="sec" style="padding-top:0">
+          <div class="px pp2">
+            <div class="field" id="periodWrap"><span class="b" id="perLbl">Оплатить помесячно</span>
+              <div class="dd" id="dd"><button class="input ddbtn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false"><span id="ddVal"></span><i data-ic="droplist" style="display:contents"></i></button><div class="ddlist" id="ddList" role="listbox" hidden></div></div>
+              <div id="cycleWarn" hidden></div><div class="flex" style="gap:8px 16px"><button class="link" id="sumOpen">Ввести сумму</button><button class="link promoLink" aria-controls="promoWrap">Есть промокод?</button></div></div>
+            <div class="field" id="sumWrap" hidden><label class="b" for="tsum">Ввести сумму</label><input class="input" id="tsum" inputmode="numeric">
+              <span class="b" id="tsumMin"></span><div class="flex" style="gap:8px 16px"><button class="link" id="tsumReset">Отмена</button><button class="link promoLink" aria-controls="promoWrap">Есть промокод?</button></div></div>
+            <div class="field" id="promoWrap" hidden><label class="b" for="promo">Ввести промокод</label><div class="promo"><input class="input" id="promo" placeholder="Например: Promo2145" autocomplete="off" aria-describedby="promoMsg"><button class="btn sec2" id="promoBtn">Применить</button></div><div class="flex" style="gap:8px 12px"><button class="link" id="promoCancel">Отмена</button><span id="promoMsg" aria-live="polite"></span></div></div>
+          </div>
+          <div class="px v3rows">
+            <div class="v3row pair"><span class="b">Тариф «Профессионал»</span><b class="num" id="tPlan"></b><span class="b" id="tPtsL"></span></div>
+          </div>
+          <div class="px stack-s" id="discRow"></div>
+          <div class="px v3links"><a class="link" href="#" onclick="return false">Оферта на оказание услуг<i data-ic="link"></i></a><a class="link" href="#" onclick="return false">Тарифная сетка<i data-ic="link"></i></a></div>
+        </div>
+        <div class="plate">
+          <div class="v3row px"><span class="b">Остаток на балансе</span><span class="num" id="tBal"></span></div>
+          <div class="v3row px"><span class="b" id="tTotalL">Итого за тариф</span><span class="num b"><span><s class="old" id="tOld" hidden></s><span id="tTotal"></span></span></span></div>
+          <div class="px stack-s" id="tMethodWrap"><div class="tabset seg full pick2" id="tMethod" role="group" aria-label="Способ оплаты тарифа"><button class="tab" data-v="inv"><i data-ic="doc"></i>Счёт</button><button class="tab" data-v="card"><i data-ic="card"></i>Карта</button></div></div>
+          <div class="px" id="autoBlk"></div>
+          <div class="px" id="mailWrap"></div>
+          <div class="px" id="tAction"></div>
+          <div class="px" id="autoInfo" hidden></div>
+        </div>
+      </section>
+
+      <!-- Сервисные сообщения — по логике тарифа -->
+      <section class="card" aria-labelledby="sT">
+        <div class="chead"><h2 id="sT">Сервисные сообщения и звонки</h2><p class="v3sub">Оплата отправки кодов подтверждения номера телефона и списания бонусов</p></div>
+        <div class="sec" style="padding-top:0">
+          <div class="px"><div class="prices">
+            <div class="pc"><span class="pl">SMS</span><b>8 ₽</b></div>
+            <div class="pc"><span class="pl">Звонок</span><span><b>1,8 ₽</b> на номера РФ</span><a class="link" href="#" onclick="return false">Тарифы на звонки за рубеж<i data-ic="link"></i></a></div>
+            <div class="pc"><span class="pl">Telegram <span class="tip" tabindex="0" role="button" aria-label="Подробнее"><i data-ic="info"></i><span class="tip-b" role="tooltip">Стоимость 1 кода подтверждения через Telegram Gateway</span></span></span><b>1 ₽</b></div>
+          </div></div>
+          <div class="px"><div class="field"><label class="b" for="amount">Сумма пополнения</label><input class="input" id="amount" inputmode="numeric" value="500 ₽"><span id="sMin"></span></div></div>
+        </div>
+        <div class="plate">
+          <div class="v3row px"><span class="b">Остаток на балансе</span><span class="num" id="sBal"></span></div>
+          <div class="v3row px"><span class="b">Итого за сервисные сообщения и звонки</span><span class="num b" id="sTotal"></span></div>
+          <div class="px stack-s"><div class="tabset seg full pick2" id="sMethod" role="group" aria-label="Способ оплаты сообщений"><button class="tab" data-v="inv"><i data-ic="doc"></i>Счёт</button><button class="tab" data-v="card"><i data-ic="card"></i>Карта</button></div></div>
+          <div class="px" id="sAutoBlk"></div>
+          <div class="px" id="sMailWrap"></div>
+          <div class="px" id="sAction"></div>
+          <div class="px" id="sAutoInfo" hidden></div>
+        </div>
+      </section>
+
+      <!-- Доп. пакеты — как в V3 -->
+      <section class="card" aria-labelledby="pT">
+        <div class="chead"><h2 id="pT">Дополнительные пакеты и услуги</h2></div>
+        <div class="hr"></div>
+        <div class="sec"><div class="px"><div class="select"><input class="input" placeholder="Начните вводить наименование услуги" aria-label="Услуга"><i data-ic="droplist"></i></div></div></div>
+        <div class="plate">
+          <div class="v3row px"><span class="b">Итого за дополнительные услуги</span><span>-</span></div>
+          <div class="px btns"><button class="btn i">Оплатить по карте</button><button class="btn i">Оплатить по счёту</button></div>
+        </div>
+      </section>
+
+      <p class="foot">При оплате заказа банковской картой, обработка платежа (включая ввод номера карты) происходит на защищенной странице процессинговой системы, которая прошла международную сертификацию. Это значит, что Ваши конфиденциальные данные (реквизиты карты, регистрационные данные и др.) не поступают в интернет-магазин, их обработка полностью защищена и никто, в том числе наш сервис, не может получить персональные и банковские данные клиента. При работе с карточными данными применяется стандарт защиты информации, разработанный международными платёжными системами Visa и MasterCard — Payment Card Industry Data Security Standard (PCI DSS), что обеспечивает безопасную обработку реквизитов Банковской карты Держателя. Применяемая технология передачи данных гарантирует безопасность по сделкам с Банковскими картами путем использования протоколов TLS (Transport Layer Security), Verified by Visa, Secure Code, MIR Accept и закрытых банковских сетей, имеющих высшую степень защиты. В случае возврата, денежные средства возвращаются на ту же карту, с которой производилась оплата.</p>
+
+      <div class="demo" role="group" aria-label="Демо-состояния">
+        <b style="color:var(--fg)">Демо-состояния прототипа</b><span>v6</span>
+        <span class="grp">Баланс тарифа <span class="tabset" id="demoBal"><button class="tab" data-v="2450">2 450 ₽</button><button class="tab" data-v="40000">40 000 ₽</button></span></span>
+        <span class="grp">Карта <span class="tabset" id="demoCard"><button class="tab" data-v="1">привязана</button><button class="tab" data-v="0">нет</button></span></span>
+        <span class="grp">Автосписание <span class="tabset" id="demoFail"><button class="tab" data-v="0">прошло</button><button class="tab" data-v="1">не прошло</button></span></span>
+        <span class="grp">Автопополнение <span class="tabset" id="demoAP"><button class="tab" data-v="none">нет</button><button class="tab" data-v="ok">работает</button><button class="tab" data-v="fail">ошибка</button><button class="tab" data-v="limit">лимит</button></span></span>
+      </div>
+    </div></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
+  <h3 id="mT"></h3>
+  <p id="mP"></p>
+  <div class="mbtns"><button class="btn sec2" id="mCancel">Отмена</button><button class="btn i" id="mOk" style="width:auto">Отключить</button></div>
+</div></div>
+
+<script src="icons.js"></script>
+<script src="icons2.js"></script>
+<script src="app.js"></script>
+</body></html>

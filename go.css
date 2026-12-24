@@ -1,0 +1,57 @@
+/* переходы между страницами (go.js). Имена view-transition ставятся только на время перехода */
+:root{--go-spring:cubic-bezier(.22,1,.36,1)}
+@supports (animation-timing-function:linear(0,1)){
+  :root{--go-spring:linear(0,.032,.109,.208,.316,.422,.521,.609,.687,.752,.807,.851,.887,.916,.938,.955,.968,.978,.985,.991,.994,.997,.998,.999,1)}
+}
+/* ввод не блокируется: клики проходят сквозь слой перехода */
+::view-transition{pointer-events:none;background:var(--bg,#100e0e)}
+::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
+
+/* шапка стоит на месте, обложка проходит под ней */
+::view-transition-group(go-head){z-index:3;animation:none}
+::view-transition-old(go-head){display:none}
+::view-transition-new(go-head){animation:none}
+
+/* общая обложка: один объект меняет место, размер, скругление и кадрирование */
+::view-transition-group(go-cover){z-index:2;overflow:hidden;overflow:clip;animation-duration:.46s;animation-delay:.08s;animation-timing-function:var(--go-spring);background:var(--go-bg,transparent)}
+::view-transition-image-pair(go-cover){isolation:isolate}
+::view-transition-old(go-cover),::view-transition-new(go-cover){width:100%;height:100%;object-fit:var(--go-fit,cover);object-position:var(--go-pos,50% 0)}
+/* растёт одна картинка, вторая сменяет её склейкой, без наплыва: вперёд — в конце пути, назад — в начале.
+   Карточка главного экрана рисована иначе, чем постер, поэтому там склейка в движении */
+::view-transition-old(go-cover){animation:none}
+::view-transition-new(go-cover){animation:go-in 1ms linear .44s both}
+html.go-hm::view-transition-new(go-cover){animation-delay:.16s}
+html.go-back::view-transition-new(go-cover){animation-delay:.08s}
+/* главный экран: прежний рисунок убираем тем же кадром, чтобы не выглядывал из-под нового */
+html.go-hm::view-transition-old(go-cover){animation:go-out 1ms linear .16s both}
+html.go-hm.go-back::view-transition-old(go-cover){animation-delay:.08s}
+::view-transition-old(go-cover):only-child{animation:go-leave .26s ease-in both}
+
+/* подпись карточки гаснет за 80 мс, и только потом растёт картинка */
+::view-transition-group(go-cap){z-index:4;animation:none}
+::view-transition-old(go-cap){animation:go-out .08s linear both}
+::view-transition-new(go-cap){animation:go-in .14s linear .46s both}
+
+/* «Следующий кейс» — низкая плашка с текстом: её снимок не растягиваем, а держим в своём размере */
+html.go-from-next::view-transition-old(go-cover){object-fit:none;object-position:50% 50%;animation:go-out .14s ease-in both}
+html.go-from-next::view-transition-new(go-cover){animation:go-in .2s ease-out .1s both}
+html.go-to-next::view-transition-new(go-cover){object-fit:none;object-position:50% 50%;animation:go-in .2s ease-out .22s both}
+html.go-to-next::view-transition-old(go-cover){animation:go-out .2s ease-in .2s both}
+
+/* остальная страница уходит под обложку */
+html.go-shared::view-transition-old(root){animation:go-under .08s linear both}
+html.go-shared::view-transition-new(root){animation:go-rise .34s var(--go-spring) .2s both}
+
+/* запасной переход: старая страница уходит вверх и темнеет, новая выезжает снизу */
+html.go-plain::view-transition-old(root){animation:go-leave .28s cubic-bezier(.4,0,.6,1) both}
+html.go-plain::view-transition-new(root){animation:go-come .46s var(--go-spring) .08s both}
+
+html.go-fade::view-transition-old(root){animation:go-out .15s linear both}
+html.go-fade::view-transition-new(root){animation:go-in .15s linear both}
+
+@keyframes go-in{from{opacity:0}to{opacity:1}}
+@keyframes go-out{to{opacity:0}}
+@keyframes go-under{to{opacity:0;transform:scale(.965)}}
+@keyframes go-rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes go-leave{to{opacity:0;transform:translateY(-32px);filter:brightness(.4)}}
+@keyframes go-come{from{opacity:0;transform:translateY(64px)}}

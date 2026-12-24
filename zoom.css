@@ -1,0 +1,23 @@
+/* зум на мерче: мышью — приближение в своей рамке, пальцем и с клавиатуры — окно на весь экран */
+.shot[data-zoom]{position:relative;overflow:hidden;border-radius:12px;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.shot[data-zoom]:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.zs{position:absolute;inset:0;background-size:100% 100%;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),transform-origin .12s linear}
+.zs>i,.zv-pic>i{position:absolute;background-size:100% 100%}
+.shot.zooming .zs{opacity:1}
+.zm{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(20,18,18,.72);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;transition:opacity .2s ease}
+.shot.zooming .zm{opacity:0}
+.zm svg,.zv-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+.zv{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none;overscroll-behavior:contain;color:#fff}
+.zv[open]{display:grid;place-items:center;animation:zv-in .22s ease}
+.zv::backdrop{background:transparent}
+.zv-bg{position:absolute;inset:0;background:#0d0c0c}
+.zv-pic{position:relative;background-size:100% 100%;cursor:zoom-in;transform-origin:50% 50%;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform;user-select:none;-webkit-user-select:none;outline:none}
+.zv-pic:focus-visible{outline:1px solid rgba(255,255,255,.4);outline-offset:-1px}
+.zv-pic.zoomed{cursor:grab}
+.zv-pic.live{transition:none}
+.zv-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(48,45,45,.85);color:#fff;cursor:pointer;z-index:1}
+.zv-x:active{transform:scale(.94)}
+.zv-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes zv-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.zs,.zm,.zv-pic{transition:none}.zv[open]{animation:none}}
